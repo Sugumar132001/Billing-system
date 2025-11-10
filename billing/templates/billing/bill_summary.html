@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bill Summary</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding-top: 40px;
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .table th {
+      background-color: #0d6efd;
+      color: white;
+    }
+    .summary-row {
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card p-4">
+      <h2 class="text-center text-primary mb-4">🧾 Bill Summary</h2>
+
+      <div class="mb-3">
+        <p class="summary-row"><strong>Email:</strong> {{ purchase.customer_email }}</p>
+        <p class="summary-row"><strong>Date:</strong> {{ purchase.created_at|date:"d M Y, H:i" }}</p>
+      </div>
+
+      <h5 class="text-secondary mt-4">Purchased Items</h5>
+      <table class="table table-bordered mt-3">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price (₹)</th>
+            <th>Tax Included (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in purchase.items.all %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.product.price }}</td>
+            <td>{{ item.price_with_tax|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="border-top pt-3">
+        <p class="summary-row"><strong>Total Amount:</strong> ₹{{ purchase.total_amount|floatformat:2 }}</p>
+        <p class="summary-row"><strong>Paid Amount:</strong> ₹{{ purchase.paid_amount|floatformat:2 }}</p>
+        <p class="summary-row"><strong>Balance:</strong> ₹{{ purchase.balance_amount|floatformat:2 }}</p>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="/" class="btn btn-primary px-4">Create New Bill</a>
+        <a href="/purchases" class="btn btn-outline-secondary px-4">View Purchases</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

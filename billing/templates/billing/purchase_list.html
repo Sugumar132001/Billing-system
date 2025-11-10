@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Previous Purchases</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding-top: 40px;
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .table th {
+      background-color: #0d6efd;
+      color: white;
+    }
+    .search-bar input {
+      width: 70%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card p-4">
+      <h2 class="text-center text-primary mb-4">🧾 Previous Purchases</h2>
+
+      <form method="get" class="text-center mb-4 search-bar">
+        <input type="email" name="email" class="form-control d-inline-block" 
+               placeholder="Enter customer email" required>
+        <button type="submit" class="btn btn-primary mt-2">Search</button>
+      </form>
+
+      {% if purchases %}
+        <table class="table table-bordered table-hover align-middle">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Email</th>
+              <th>Total (₹)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in purchases %}
+            <tr>
+              <td>{{ p.id }}</td>
+              <td>{{ p.created_at|date:"d M Y, H:i" }}</td>
+              <td>{{ p.customer_email }}</td>
+              <td>{{ p.total_amount|floatformat:2 }}</td>
+              <td>
+                <a href="{% url 'bill_summary' p.id %}" class="btn btn-sm btn-outline-primary">
+                  View Bill
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% elif request.GET.email %}
+        <div class="alert alert-warning text-center">
+          No purchases found for <strong>{{ request.GET.email }}</strong>.
+        </div>
+      {% else %}
+        <div class="text-center text-muted">
+          Enter a customer email above to view their previous purchases.
+        </div>
+      {% endif %}
+
+      <div class="text-center mt-4">
+        <a href="/" class="btn btn-outline-secondary px-4">← Back to Billing</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
